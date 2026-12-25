@@ -28,6 +28,12 @@ if (require.main === module) {
   if (!b) { console.error('Usage: node redirects.js old.txt new.txt > map.csv'); process.exit(1); }
   const read = (f) => fs.readFileSync(f, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const q = (v) => `"${v.replace(/"/g, '""')}"`;
-  console.log('old_url,new_url,confidence');
-  match(read(a), read(b)).forEach((r) => console.log([r.from, r.to, r.confidence].map(q).join(',')));
+  try {
+    const rows = match(read(a), read(b));
+    console.log('old_url,new_url,confidence');
+    rows.forEach((r) => console.log([r.from, r.to, r.confidence].map(q).join(',')));
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
 }
